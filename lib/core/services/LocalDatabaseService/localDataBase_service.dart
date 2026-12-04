@@ -1,0 +1,107 @@
+import 'package:sqflite/sqflite.dart';
+import 'package:path/path.dart';
+
+class LocalDatabaseService {
+  static Database? _db;
+
+
+ Future<Database> get database async {
+    if (_db != null && _db!.isOpen) return _db!;
+    _db = await initDb();
+    return _db!;
+  }
+
+  Future<Database> initDb() async {
+    final databasesPath = await getDatabasesPath();
+    final path = join(databasesPath, 'exploradores.db');
+
+      final db = await openDatabase(
+        path,
+        version: 1,
+        onConfigure: _onConfigure,
+        onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
+        singleInstance: true,
+      );
+
+      return db;
+
+  }
+
+   Future<void> _onConfigure(Database db) async {
+    await db.execute('PRAGMA foreign_keys = ON');
+  }
+
+  Future<void> _onCreate(Database db, int version) async {
+
+    await db.execute(''' 
+      CREATE TABLE IF NOT EXISTS  TBL_USUARIOS (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        celular TEXT NOT NULL UNIQUE,
+        fechaRegistro TEXT NOT NULL,
+        Utilizado INTEGER NOT NULL
+        )
+    
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS  TBL_PERSONAJES (
+        id INTEGER PRIMARY KEY,
+        nombre TEXT,
+        estado TEXT,
+        especie TEXT,
+        tipo TEXT,
+        genero TEXT,
+        origen TEXT,
+        ubicacion TEXT,
+        imagenURL TEXT,
+        imagenLocal TEXT,
+        totalEpisodios INTEGER,
+        fechaActualizado TEXT
+        )
+       ''' );
+
+        await db.execute(''' 
+        CREATE TABLE IF NOT EXISTS  TBL_FAVORITOS (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          idUsuario INTEGER NOT NULL,
+          idPersonaje INTEGER NOT NULL,
+          fecha TEXT NOT NULL,
+          UNIQUE(idUsuario, idPersonaje),
+          FOREIGN KEY (idUsuario) REFERENCES TBL_USUARIOS(id) ON DELETE CASCADE,
+          FOREIGN KEY (idPersonaje) REFERENCES TBL_PERSONAJES(id) ON DELETE CASCADE
+        )
+      ''');
+
+      await db.execute(''' 
+        CREATE TABLE IF NOT EXISTS  TBL_HALLAZGOS (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        idUsuario INTEGER NOT NULL,
+        idPersonaje INTEGER NOT NULL,
+        latitud REAL NOT NULL,
+        longitud REAL NOT NULL,
+        precision REAL,
+        fotoRuta TEXT NOT NULL,
+        origenFoto TEXT NOT NULL,
+        fecha TEXT NOT NULL,
+        nota TEXT,
+        FOREIGN KEY (idUsuario) REFERENCES TBL_USUARIOS(id) ON DELETE CASCADE,
+        FOREIGN KEY (idPersonaje) REFERENCES TBL_PERSONAJES(id) ON DELETE CASCADE
+        )
+        ''');
+
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_favoritos_usuario ON TBL_FAVORITOS(idUsuario)');
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_hallazgos_usuario ON TBL_HALLAZGOS(idUsuario)');
+
+
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {}
+
+
+
+
+
+
+
+}
