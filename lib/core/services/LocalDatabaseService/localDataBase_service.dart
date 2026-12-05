@@ -1,3 +1,4 @@
+import 'package:exploradores_multiverso/core/models/auth_model.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -97,6 +98,24 @@ class LocalDatabaseService {
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {}
+
+  Future<Usuario?> obtenerUsuarioPorCelular(String celular) async {
+    final db = await database;
+    final result = await db.query(
+      'TBL_USUARIOS',
+      where: 'celular = ?',
+      whereArgs: [celular],
+      limit: 1,
+    );
+
+    if (result.isEmpty) return null;
+    return Usuario.fromMap(result.first);
+  }
+
+  Future<int> insertarUsuario(Usuario usuario) async {
+    final db = await database;
+    return await db.insert('TBL_USUARIOS', usuario.toMap());
+  }
 
 
 

@@ -1,6 +1,9 @@
+import 'package:exploradores_multiverso/preferences/ref_usuarios.dart';
 import 'package:flutter/material.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await PreferenciasUsuario.init();
   runApp(const MyApp());
 }
 
