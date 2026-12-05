@@ -1,29 +1,55 @@
-import 'package:exploradores_multiverso/presentation/pages/Personajes/personajes_page.dart';
 import 'package:flutter/material.dart';
 import 'package:exploradores_multiverso/preferences/ref_usuarios.dart';
+import 'package:exploradores_multiverso/presentation/pages/Personajes/personajes_page.dart';
+import 'package:exploradores_multiverso/presentation/pages/Episodios/episodios_page.dart';
+import 'package:exploradores_multiverso/presentation/pages/Ubicaciones/ubicaciones_page.dart';
 
-class InicioPage extends StatelessWidget {
+class InicioPage extends StatefulWidget {
   const InicioPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final prefs = PreferenciasUsuario();
+  State<InicioPage> createState() => _InicioPageState();
+}
 
+class _InicioPageState extends State<InicioPage> {
+  int _indice = 0;
+
+  static const _titulos = ['Personajes', 'Episodios', 'Ubicaciones'];
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Inicio'),
+        title: Text(_titulos[_indice]),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
+            tooltip: 'Cerrar sesión',
             onPressed: () async {
-              await prefs.cerrarSesion();
+              await PreferenciasUsuario().cerrarSesion();
               if (!context.mounted) return;
               Navigator.pushReplacementNamed(context, '/login');
             },
           ),
         ],
       ),
-     body: const PersonajesPage(),
+      body: IndexedStack(
+        index: _indice,
+        children: const [
+          PersonajesPage(),
+          EpisodiosPage(),
+          UbicacionesPage(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _indice,
+        onDestinationSelected: (i) => setState(() => _indice = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.people_outline), label: 'Personajes'),
+          NavigationDestination(icon: Icon(Icons.movie_outlined), label: 'Episodios'),
+          NavigationDestination(icon: Icon(Icons.public), label: 'Ubicaciones'),
+        ],
+      ),
     );
   }
 }
