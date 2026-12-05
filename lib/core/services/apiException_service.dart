@@ -56,6 +56,9 @@ class ApiClient {
         return ApiException('Sin conexión a internet.', sinConexion: true);
       case DioExceptionType.badResponse:
         final codigo = e.response?.statusCode ?? 0;
+        if (codigo == 429) {
+          return ApiException('Ocurrio un error. Espera unos segundos e intenta de nuevo.'); /// error de too many requests
+        }
         if (codigo >= 500) {
           return ApiException('El servidor no está disponible. Intenta más tarde.');
         }

@@ -1,3 +1,4 @@
+import 'package:exploradores_multiverso/presentation/pages/Personajes/personajes_page.dart';
 import 'package:flutter/material.dart';
 import 'package:exploradores_multiverso/preferences/ref_usuarios.dart';
 
@@ -22,7 +23,7 @@ class InicioPage extends StatelessWidget {
           ),
         ],
       ),
-      body: Center(child: Text('Sesión iniciada: ${prefs.celular}')),
+     body: const PersonajesPage(),
     );
   }
 }
