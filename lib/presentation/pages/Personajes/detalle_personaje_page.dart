@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+import 'package:exploradores_multiverso/core/models/personaje_model.dart';
+
+class DetallePersonajePage extends StatelessWidget {
+  final Personaje personaje;
+
+  const DetallePersonajePage({super.key, required this.personaje});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = personaje;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(p.nombre)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Image.network(
+                p.imagenUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const ColoredBox(
+                  color: Colors.black12,
+                  child: Icon(Icons.image_not_supported, size: 64),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(p.nombre, style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 8),
+          _Dato(titulo: 'Estado', valor: p.estado),
+          _Dato(titulo: 'Especie', valor: p.especie),
+          if (p.tipo.isNotEmpty) _Dato(titulo: 'Tipo', valor: p.tipo),
+          _Dato(titulo: 'Género', valor: p.genero),
+          _Dato(titulo: 'Origen', valor: p.origen),
+          _Dato(titulo: 'Última ubicación', valor: p.ubicacion),
+          _Dato(titulo: 'Episodios', valor: '${p.totalEpisodios}'),
+        ],
+      ),
+    );
+  }
+}
+
+class _Dato extends StatelessWidget {
+  final String titulo;
+  final String valor;
+
+  const _Dato({required this.titulo, required this.valor});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(titulo, style: Theme.of(context).textTheme.labelMedium),
+      subtitle: Text(valor, style: Theme.of(context).textTheme.bodyLarge),
+    );
+  }
+}

@@ -1,3 +1,4 @@
+import 'package:exploradores_multiverso/presentation/pages/Personajes/detalle_personaje_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/personajes_viewmodel.dart';
@@ -110,6 +111,13 @@ class _PersonajesPageState extends State<PersonajesPage> {
             title: Text(p.nombre),
             subtitle: Text('${p.especie} · ${p.estado}'),
             trailing: const Icon(Icons.chevron_right),
+            
+              onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => DetallePersonajePage(personaje: p),
+              ),
+            ),
           );
         },
       ),
