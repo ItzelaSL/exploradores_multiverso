@@ -1,4 +1,5 @@
 import 'package:exploradores_multiverso/core/models/auth_model.dart';
+import 'package:exploradores_multiverso/core/models/hallazgo_model.dart';
 import 'package:exploradores_multiverso/core/models/personaje_model.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
@@ -118,54 +119,99 @@ class LocalDatabaseService {
     return await db.insert('TBL_USUARIOS', usuario.toMap());
   }
 
-  Future<void> guardarPersonaje(Personaje personaje) async {
-  final db = await database;
-  final datos = personaje.toMap();
-  final actualizados = await db.update(
-    'TBL_PERSONAJES',
-    datos,
-    where: 'id = ?',
-    whereArgs: [personaje.id],
-  );
-  if (actualizados == 0) {
-    await db.insert('TBL_PERSONAJES', datos);
+ Future<void> guardarPersonaje(Personaje personaje) async {
+    final db = await database;
+    final datos = personaje.toMap();
+    if (datos['imagenLocal'] == null) datos.remove('imagenLocal');
+    final actualizados = await db.update(
+      'TBL_PERSONAJES',
+      datos,
+      where: 'id = ?',
+      whereArgs: [personaje.id],
+    );
+    if (actualizados == 0) {
+      await db.insert('TBL_PERSONAJES', datos);
+    }
   }
-}
 
-Future<void> agregarFavorito(int idUsuario, Personaje personaje) async {
-  final db = await database;
-  await guardarPersonaje(personaje);
-  await db.insert(
-    'TBL_FAVORITOS',
-    {
-      'idUsuario': idUsuario,
-      'idPersonaje': personaje.id,
-      'fecha': DateTime.now().toIso8601String(),
-    },
-    conflictAlgorithm: ConflictAlgorithm.ignore,
-  );
-}
+  Future<void> agregarFavorito(int idUsuario, Personaje personaje) async {
+    final db = await database;
+    await guardarPersonaje(personaje);
+    await db.insert(
+      'TBL_FAVORITOS',
+      {
+        'idUsuario': idUsuario,
+        'idPersonaje': personaje.id,
+        'fecha': DateTime.now().toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
+  }
 
-Future<void> eliminarFavorito(int idUsuario, int idPersonaje) async {
-  final db = await database;
-  await db.delete(
-    'TBL_FAVORITOS',
-    where: 'idUsuario = ? AND idPersonaje = ?',
-    whereArgs: [idUsuario, idPersonaje],
-  );
-}
+  Future<void> eliminarFavorito(int idUsuario, int idPersonaje) async {
+    final db = await database;
+    await db.delete(
+      'TBL_FAVORITOS',
+      where: 'idUsuario = ? AND idPersonaje = ?',
+      whereArgs: [idUsuario, idPersonaje],
+    );
+  }
 
-Future<List<Personaje>> obtenerFavoritos(int idUsuario) async {
-  final db = await database;
-  final resultado = await db.rawQuery('''
-    SELECT p.*
-    FROM TBL_FAVORITOS f
-    INNER JOIN TBL_PERSONAJES p ON p.id = f.idPersonaje
-    WHERE f.idUsuario = ?
-    ORDER BY f.fecha DESC
-  ''', [idUsuario]);
-  return resultado.map(Personaje.fromMap).toList();
-}
+  Future<List<Personaje>> obtenerFavoritos(int idUsuario) async {
+    final db = await database;
+    final resultado = await db.rawQuery('''
+      SELECT p.*
+      FROM TBL_FAVORITOS f
+      INNER JOIN TBL_PERSONAJES p ON p.id = f.idPersonaje
+      WHERE f.idUsuario = ?
+      ORDER BY f.fecha DESC
+    ''', [idUsuario]);
+    return resultado.map(Personaje.fromMap).toList();
+  }
+
+  Future<int> insertarHallazgo(Hallazgo hallazgo, Personaje personaje) async {
+    final db = await database;
+    await guardarPersonaje(personaje);
+    return db.insert('TBL_HALLAZGOS', hallazgo.toMap());
+  }
+
+  Future<List<Hallazgo>> obtenerHallazgos(int idUsuario) async {
+    final db = await database;
+    final resultado = await db.rawQuery('''
+        SELECT h.*,
+          p.nombre AS pNombre,
+          p.estado AS pEstado,
+          p.especie AS pEspecie,
+          p.tipo AS pTipo,
+          p.genero AS pGenero,
+          p.origen AS pOrigen,
+          p.ubicacion AS pUbicacion,
+          p.imagenURL AS pImagenURL,
+          p.imagenLocal AS pImagenLocal,
+          p.totalEpisodios AS pTotalEpisodios
+        FROM TBL_HALLAZGOS h
+        INNER JOIN TBL_PERSONAJES p ON p.id = h.idPersonaje
+        WHERE h.idUsuario = ?
+        ORDER BY h.fecha DESC
+      ''', [idUsuario]);
+
+      return resultado.map((fila) {
+        final personaje = Personaje.fromMap({
+          'id': fila['idPersonaje'],
+          'nombre': fila['pNombre'],
+          'estado': fila['pEstado'],
+          'especie': fila['pEspecie'],
+          'tipo': fila['pTipo'],
+          'genero': fila['pGenero'],
+          'origen': fila['pOrigen'],
+          'ubicacion': fila['pUbicacion'],
+          'imagenURL': fila['pImagenURL'],
+          'imagenLocal': fila['pImagenLocal'],
+          'totalEpisodios': fila['pTotalEpisodios'],
+        });
+        return Hallazgo.fromMap(fila, personaje: personaje);
+      }).toList();
+    }
 
 
 
