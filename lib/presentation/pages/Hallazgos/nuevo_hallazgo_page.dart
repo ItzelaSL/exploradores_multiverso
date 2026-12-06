@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:exploradores_multiverso/core/models/personaje_model.dart';
 import 'package:exploradores_multiverso/core/config/tema.dart';
+import 'package:exploradores_multiverso/presentation/viewmodels/hallazgos_viewmodel.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/nuevo_hallazgo_viewmodel.dart';
 import 'package:exploradores_multiverso/presentation/widgets/dato_fila.dart';
 import 'package:exploradores_multiverso/presentation/widgets/estado_chip.dart';
@@ -47,6 +48,7 @@ class _NuevoHallazgoPageState extends State<NuevoHallazgoPage> with WidgetsBindi
     final ok = await vm.guardar(_notaController.text);
     if (!mounted) return;
     if (ok) {
+      context.read<HallazgosViewModel>().cargar();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Hallazgo registrado')),
       );
