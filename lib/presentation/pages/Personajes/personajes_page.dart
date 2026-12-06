@@ -1,7 +1,10 @@
 import 'package:exploradores_multiverso/presentation/pages/Personajes/detalle_personaje_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:exploradores_multiverso/core/config/tema.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/personajes_viewmodel.dart';
+import 'package:exploradores_multiverso/presentation/widgets/estado_mensaje.dart';
+import 'package:exploradores_multiverso/presentation/widgets/tarjeta_personaje.dart';
 
 class PersonajesPage extends StatefulWidget {
   const PersonajesPage({super.key});
@@ -45,7 +48,7 @@ class _PersonajesPageState extends State<PersonajesPage> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: TextField(
             controller: _busquedaController,
             onChanged: vm.buscar,
@@ -61,7 +64,6 @@ class _PersonajesPageState extends State<PersonajesPage> {
                         vm.buscar('');
                       },
                     ),
-              border: const OutlineInputBorder(),
             ),
           ),
         ),
@@ -76,8 +78,9 @@ class _PersonajesPageState extends State<PersonajesPage> {
     }
 
     if (vm.mensajeError != null) {
-      return _Estado(
+      return EstadoMensaje(
         icono: vm.sinConexion ? Icons.wifi_off : Icons.error_outline,
+        color: vm.sinConexion ? AppColores.amarilloMorty : AppColores.muerto,
         mensaje: vm.mensajeError!,
         accion: 'Reintentar',
         alPresionar: vm.cargarInicial,
@@ -85,8 +88,9 @@ class _PersonajesPageState extends State<PersonajesPage> {
     }
 
     if (vm.vacio) {
-      return _Estado(
+      return EstadoMensaje(
         icono: Icons.search_off,
+        color: AppColores.cianRick,
         mensaje: vm.busqueda.isEmpty
             ? 'No hay personajes para mostrar.'
             : 'No se encontraron personajes con "${vm.busqueda}".',
@@ -95,31 +99,31 @@ class _PersonajesPageState extends State<PersonajesPage> {
 
     return RefreshIndicator(
       onRefresh: vm.cargarInicial,
-      child: ListView.builder(
+      child: CustomScrollView(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: vm.personajes.length + 1,
-        itemBuilder: (context, index) {
-          if (index == vm.personajes.length) return _pie(vm);
-
-          final p = vm.personajes[index];
-          return ListTile(
-            leading: CircleAvatar(
-              backgroundImage: NetworkImage(p.imagenUrl),
-              onBackgroundImageError: (_, __) {},
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverGrid.builder(
+              gridDelegate: cuadriculaPersonajes,
+              itemCount: vm.personajes.length,
+              itemBuilder: (context, index) {
+                final p = vm.personajes[index];
+                return TarjetaPersonaje(
+                  personaje: p,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DetallePersonajePage(personaje: p),
+                    ),
+                  ),
+                );
+              },
             ),
-            title: Text(p.nombre),
-            subtitle: Text('${p.especie} · ${p.estado}'),
-            trailing: const Icon(Icons.chevron_right),
-            
-              onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => DetallePersonajePage(personaje: p),
-              ),
-            ),
-          );
-        },
+          ),
+          SliverToBoxAdapter(child: _pie(vm)),
+        ],
       ),
     );
   }
@@ -127,7 +131,7 @@ class _PersonajesPageState extends State<PersonajesPage> {
   Widget _pie(PersonajesViewModel vm) {
     if (vm.cargandoMas) {
       return const Padding(
-        padding: EdgeInsets.all(16),
+        padding: EdgeInsets.all(24),
         child: Center(child: CircularProgressIndicator()),
       );
     }
@@ -137,8 +141,16 @@ class _PersonajesPageState extends State<PersonajesPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            Text(vm.errorCargarMas!, textAlign: TextAlign.center),
-            TextButton(onPressed: vm.cargarMas, child: const Text('Reintentar')),
+            Text(
+              vm.errorCargarMas!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColores.textoSuave),
+            ),
+            TextButton.icon(
+              onPressed: vm.cargarMas,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Reintentar'),
+            ),
           ],
         ),
       );
@@ -146,46 +158,16 @@ class _PersonajesPageState extends State<PersonajesPage> {
 
     if (!vm.hayMas) {
       return const Padding(
-        padding: EdgeInsets.all(16),
-        child: Center(child: Text('No hay más personajes.')),
+        padding: EdgeInsets.all(24),
+        child: Center(
+          child: Text(
+            'No hay más personajes.',
+            style: TextStyle(color: AppColores.textoSuave),
+          ),
+        ),
       );
     }
 
-    return const SizedBox(height: 16);
-  }
-}
-
-class _Estado extends StatelessWidget {
-  final IconData icono;
-  final String mensaje;
-  final String? accion;
-  final VoidCallback? alPresionar;
-
-  const _Estado({
-    required this.icono,
-    required this.mensaje,
-    this.accion,
-    this.alPresionar,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icono, size: 64, color: Theme.of(context).colorScheme.outline),
-            const SizedBox(height: 12),
-            Text(mensaje, textAlign: TextAlign.center),
-            if (accion != null) ...[
-              const SizedBox(height: 12),
-              FilledButton(onPressed: alPresionar, child: Text(accion!)),
-            ],
-          ],
-        ),
-      ),
-    );
+    return const SizedBox(height: 24);
   }
 }
