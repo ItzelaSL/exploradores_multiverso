@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:exploradores_multiverso/presentation/pages/Hallazgos/nuevo_hallazgo_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:exploradores_multiverso/core/models/personaje_model.dart';
@@ -70,8 +71,20 @@ class DetallePersonajePage extends StatelessWidget {
           _Dato(titulo: 'Origen', valor: p.origen),
           _Dato(titulo: 'Última ubicación', valor: p.ubicacion),
           _Dato(titulo: 'Episodios', valor: '${p.totalEpisodios}'),
+                    const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => NuevoHallazgoPage(personaje: p),
+              ),
+            ),
+            icon: const Icon(Icons.add_location_alt_outlined),
+            label: const Text('Registrar hallazgo'),
+          ),
         ],
       ),
+      
     );
   }
 }
