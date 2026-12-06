@@ -1,7 +1,9 @@
+import 'package:exploradores_multiverso/core/services/apiException_service.dart';
 import 'package:exploradores_multiverso/core/services/episodio_service.dart';
 import 'package:exploradores_multiverso/core/services/personaje_service.dart';
 import 'package:exploradores_multiverso/core/services/ubicaciones_service.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/episodios_viewmodel.dart';
+import 'package:exploradores_multiverso/presentation/viewmodels/favoritos_viewmodel.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/personajes_viewmodel.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/ubicaciones_viewmodel.dart';
 import 'package:provider/provider.dart';
@@ -15,5 +17,6 @@ List<SingleChildWidget> appProviders(LocalDatabaseService db) {
     ChangeNotifierProvider(create: (_) => PersonajesViewModel(PersonajeService())),
     ChangeNotifierProvider(create: (_) => EpisodiosViewModel(EpisodioService())),
     ChangeNotifierProvider(create: (_) => UbicacionesViewModel(UbicacionService())),
+    ChangeNotifierProvider(create: (_) => FavoritosViewModel(db, ApiClient())),
   ];
 }

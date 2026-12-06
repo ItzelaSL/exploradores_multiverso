@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:exploradores_multiverso/core/config/config.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 class ApiException implements Exception {
   final String mensaje;
@@ -65,6 +69,21 @@ class ApiClient {
         return ApiException('No se pudo completar la consulta ($codigo).');
       default:
         return ApiException('Ocurrió un error inesperado.');
+    }
+  }
+
+    Future<String?> descargarImagen(String url, String nombreArchivo) async {
+    try {
+      final directorio = await getApplicationDocumentsDirectory();
+      final carpeta = Directory(p.join(directorio.path, 'personajes'));
+      if (!await carpeta.exists()) {
+        await carpeta.create(recursive: true);
+      }
+      final ruta = p.join(carpeta.path, nombreArchivo);
+      await _dio.download(url, ruta);
+      return ruta;
+    } catch (_) {
+      return null;
     }
   }
 }
