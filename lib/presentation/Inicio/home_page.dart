@@ -5,7 +5,9 @@ import 'package:exploradores_multiverso/presentation/pages/Personajes/personajes
 import 'package:exploradores_multiverso/presentation/pages/Episodios/episodios_page.dart';
 import 'package:exploradores_multiverso/presentation/pages/Ubicaciones/ubicaciones_page.dart';
 import 'package:exploradores_multiverso/presentation/pages/Favoritos/favoritos_page.dart';
+import 'package:exploradores_multiverso/presentation/pages/Hallazgos/hallazgos_page.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/favoritos_viewmodel.dart';
+import 'package:exploradores_multiverso/presentation/viewmodels/hallazgos_viewmodel.dart';
 
 class InicioPage extends StatefulWidget {
   const InicioPage({super.key});
@@ -17,13 +19,14 @@ class InicioPage extends StatefulWidget {
 class _InicioPageState extends State<InicioPage> {
   int _indice = 0;
 
-  static const _titulos = ['Personajes', 'Episodios', 'Ubicaciones', 'Favoritos'];
+  static const _titulos = ['Personajes', 'Episodios', 'Ubicaciones', 'Favoritos', 'Hallazgos'];
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<FavoritosViewModel>().cargar();
+      context.read<HallazgosViewModel>().cargar();
     });
   }
 
@@ -51,6 +54,7 @@ class _InicioPageState extends State<InicioPage> {
           EpisodiosPage(),
           UbicacionesPage(),
           FavoritosPage(),
+          HallazgosPage(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -61,6 +65,7 @@ class _InicioPageState extends State<InicioPage> {
           NavigationDestination(icon: Icon(Icons.movie_outlined), label: 'Episodios'),
           NavigationDestination(icon: Icon(Icons.public), label: 'Ubicaciones'),
           NavigationDestination(icon: Icon(Icons.favorite_border), label: 'Favoritos'),
+          NavigationDestination(icon: Icon(Icons.place_outlined), label: 'Hallazgos'),
         ],
       ),
     );
