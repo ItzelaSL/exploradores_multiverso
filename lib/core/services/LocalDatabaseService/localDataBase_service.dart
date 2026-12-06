@@ -1,4 +1,5 @@
 import 'package:exploradores_multiverso/core/models/auth_model.dart';
+import 'package:exploradores_multiverso/core/models/personaje_model.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -116,6 +117,55 @@ class LocalDatabaseService {
     final db = await database;
     return await db.insert('TBL_USUARIOS', usuario.toMap());
   }
+
+  Future<void> guardarPersonaje(Personaje personaje) async {
+  final db = await database;
+  final datos = personaje.toMap();
+  final actualizados = await db.update(
+    'TBL_PERSONAJES',
+    datos,
+    where: 'id = ?',
+    whereArgs: [personaje.id],
+  );
+  if (actualizados == 0) {
+    await db.insert('TBL_PERSONAJES', datos);
+  }
+}
+
+Future<void> agregarFavorito(int idUsuario, Personaje personaje) async {
+  final db = await database;
+  await guardarPersonaje(personaje);
+  await db.insert(
+    'TBL_FAVORITOS',
+    {
+      'idUsuario': idUsuario,
+      'idPersonaje': personaje.id,
+      'fecha': DateTime.now().toIso8601String(),
+    },
+    conflictAlgorithm: ConflictAlgorithm.ignore,
+  );
+}
+
+Future<void> eliminarFavorito(int idUsuario, int idPersonaje) async {
+  final db = await database;
+  await db.delete(
+    'TBL_FAVORITOS',
+    where: 'idUsuario = ? AND idPersonaje = ?',
+    whereArgs: [idUsuario, idPersonaje],
+  );
+}
+
+Future<List<Personaje>> obtenerFavoritos(int idUsuario) async {
+  final db = await database;
+  final resultado = await db.rawQuery('''
+    SELECT p.*
+    FROM TBL_FAVORITOS f
+    INNER JOIN TBL_PERSONAJES p ON p.id = f.idPersonaje
+    WHERE f.idUsuario = ?
+    ORDER BY f.fecha DESC
+  ''', [idUsuario]);
+  return resultado.map(Personaje.fromMap).toList();
+}
 
 
 
