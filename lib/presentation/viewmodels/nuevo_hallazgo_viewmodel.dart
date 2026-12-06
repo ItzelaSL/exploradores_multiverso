@@ -49,6 +49,14 @@ class NuevoHallazgoViewModel extends ChangeNotifier {
     mensajeError = null;
     notifyListeners();
     obtenerUbicacion();
+    _recuperarFoto();
+  }
+
+  Future<void> _recuperarFoto() async {
+    final foto = await _dispositivo.recuperarFotoPerdida();
+    if (foto != null && fotoTemporal == null) {
+      _asignarFoto(foto, Hallazgo.origenCamara);
+    }
   }
 
   Future<void> obtenerUbicacion() async {

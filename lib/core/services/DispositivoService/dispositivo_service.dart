@@ -36,6 +36,16 @@ class DispositivoService {
 
   Future<XFile?> elegirDeGaleria() => _elegir(ImageSource.gallery);
 
+  Future<XFile?> recuperarFotoPerdida() async {
+    if (!Platform.isAndroid) return null;
+    try {
+      final respuesta = await _picker.retrieveLostData();
+      return respuesta.isEmpty ? null : respuesta.file;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<String> guardarFoto(XFile foto) async {
     final directorio = await getApplicationDocumentsDirectory();
     final carpeta = Directory(p.join(directorio.path, 'hallazgos'));
