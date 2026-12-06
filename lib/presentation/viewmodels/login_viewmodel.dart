@@ -19,7 +19,7 @@ class LoginViewModel extends ChangeNotifier {
   String? codigoSimulado = '';
   List<Usuario> usuarios = [];
 
-  void enviarCodigo(String numero) async {
+  void enviarCodigo(String numero) {
     final limpio = numero.trim();
     if (!RegExp(r'^\d{10}$').hasMatch(limpio)) {
       mensajeError = 'Ingresa un número de celular válido (10 dígitos)';
@@ -87,7 +87,7 @@ class LoginViewModel extends ChangeNotifier {
   void cambiarNumero () {
     codigoEnviado = false;
     codigoSimulado = '';
-    mensajeError = '';
+    mensajeError = null;
     notifyListeners();
   }
 
