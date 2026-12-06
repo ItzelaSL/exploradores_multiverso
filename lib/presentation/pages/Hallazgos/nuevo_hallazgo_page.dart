@@ -2,7 +2,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:exploradores_multiverso/core/models/personaje_model.dart';
+import 'package:exploradores_multiverso/core/config/tema.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/nuevo_hallazgo_viewmodel.dart';
+import 'package:exploradores_multiverso/presentation/widgets/dato_fila.dart';
+import 'package:exploradores_multiverso/presentation/widgets/estado_chip.dart';
+import 'package:exploradores_multiverso/presentation/widgets/imagen_personaje.dart';
 
 class NuevoHallazgoPage extends StatefulWidget {
   final Personaje personaje;
@@ -61,20 +65,40 @@ class _NuevoHallazgoPageState extends State<NuevoHallazgoPage> with WidgetsBindi
     return Scaffold(
       appBar: AppBar(title: const Text('Nuevo hallazgo')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: CircleAvatar(
-              backgroundImage: NetworkImage(widget.personaje.imagenUrl),
-              onBackgroundImageError: (_, __) {},
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  AvatarPersonaje(personaje: widget.personaje, tamano: 56),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Personaje del hallazgo',
+                          style: TextStyle(color: AppColores.textoSuave, fontSize: 12),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.personaje.nombre,
+                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 6),
+                        EstadoChip(estado: widget.personaje.estado, compacto: true),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-            title: Text(widget.personaje.nombre),
-            subtitle: const Text('Personaje del hallazgo'),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           _seccionUbicacion(vm),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           _seccionFoto(vm),
           const SizedBox(height: 16),
           TextField(
@@ -83,7 +107,11 @@ class _NuevoHallazgoPageState extends State<NuevoHallazgoPage> with WidgetsBindi
             maxLength: 200,
             decoration: const InputDecoration(
               labelText: 'Nota (opcional)',
-              border: OutlineInputBorder(),
+              alignLabelWithHint: true,
+              prefixIcon: Padding(
+                padding: EdgeInsets.only(bottom: 48),
+                child: Icon(Icons.notes),
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -93,9 +121,9 @@ class _NuevoHallazgoPageState extends State<NuevoHallazgoPage> with WidgetsBindi
                 ? const SizedBox(
                     height: 18,
                     width: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColores.espacio),
                   )
-                : const Icon(Icons.save),
+                : const Icon(Icons.save_outlined),
             label: const Text('Guardar hallazgo'),
           ),
           if (!vm.puedeGuardar && !vm.guardando)
@@ -104,6 +132,7 @@ class _NuevoHallazgoPageState extends State<NuevoHallazgoPage> with WidgetsBindi
               child: Text(
                 'Para guardar se necesita la ubicación y una foto.',
                 textAlign: TextAlign.center,
+                style: TextStyle(color: AppColores.textoSuave, fontSize: 12),
               ),
             ),
         ],
@@ -119,31 +148,41 @@ class _NuevoHallazgoPageState extends State<NuevoHallazgoPage> with WidgetsBindi
         children: [
           SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)),
           SizedBox(width: 12),
-          Text('Obteniendo ubicación...'),
+          Text('Obteniendo ubicación...', style: TextStyle(color: AppColores.textoSuave)),
         ],
       );
     } else if (vm.posicion != null) {
       final pos = vm.posicion!;
-      contenido = Text(
-        'Lat: ${pos.latitude.toStringAsFixed(6)}\n'
-        'Lon: ${pos.longitude.toStringAsFixed(6)}\n'
-        'Precisión: ${pos.accuracy.toStringAsFixed(0)} m',
+      contenido = Column(
+        children: [
+          DatoFila(
+            icono: Icons.my_location,
+            titulo: 'Coordenadas',
+            valor: '${pos.latitude.toStringAsFixed(6)}, ${pos.longitude.toStringAsFixed(6)}',
+            color: AppColores.verdePortal,
+          ),
+          DatoFila(
+            icono: Icons.gps_fixed,
+            titulo: 'Precisión',
+            valor: '± ${pos.accuracy.toStringAsFixed(0)} m',
+            color: AppColores.verdePortal,
+          ),
+        ],
       );
     } else {
       contenido = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            vm.errorUbicacion ?? 'Sin ubicación.',
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
+          _Aviso(texto: vm.errorUbicacion ?? 'Sin ubicación.'),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
-              OutlinedButton(
+              OutlinedButton.icon(
                 onPressed: vm.obtenerUbicacion,
-                child: const Text('Reintentar'),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Reintentar'),
               ),
               if (vm.ubicacionDesactivada)
                 FilledButton(
@@ -167,12 +206,12 @@ class _NuevoHallazgoPageState extends State<NuevoHallazgoPage> with WidgetsBindi
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
-              children: [
-                Icon(Icons.location_on_outlined),
-                SizedBox(width: 8),
-                Text('Ubicación'),
-              ],
+            TituloSeccion(
+              icono: Icons.location_on_outlined,
+              texto: 'Ubicación',
+              accion: vm.posicion != null
+                  ? const Icon(Icons.check_circle, color: AppColores.verdePortal)
+                  : null,
             ),
             const SizedBox(height: 12),
             contenido,
@@ -189,12 +228,13 @@ class _NuevoHallazgoPageState extends State<NuevoHallazgoPage> with WidgetsBindi
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Row(
-              children: [
-                Icon(Icons.photo_camera_outlined),
-                SizedBox(width: 8),
-                Text('Evidencia fotográfica'),
-              ],
+            TituloSeccion(
+              icono: Icons.photo_camera_outlined,
+              texto: 'Evidencia fotográfica',
+              color: AppColores.cianRick,
+              accion: vm.fotoTemporal != null
+                  ? const Icon(Icons.check_circle, color: AppColores.verdePortal)
+                  : null,
             ),
             const SizedBox(height: 12),
             ClipRRect(
@@ -204,8 +244,19 @@ class _NuevoHallazgoPageState extends State<NuevoHallazgoPage> with WidgetsBindi
                 child: vm.fotoTemporal != null
                     ? Image.file(File(vm.fotoTemporal!), fit: BoxFit.cover)
                     : const ColoredBox(
-                        color: Colors.black12,
-                        child: Icon(Icons.image_outlined, size: 48),
+                        color: AppColores.superficieAlta,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.add_a_photo_outlined,
+                                size: 44, color: AppColores.textoSuave),
+                            SizedBox(height: 8),
+                            Text(
+                              'Toma o elige una foto',
+                              style: TextStyle(color: AppColores.textoSuave),
+                            ),
+                          ],
+                        ),
                       ),
               ),
             ),
@@ -231,10 +282,7 @@ class _NuevoHallazgoPageState extends State<NuevoHallazgoPage> with WidgetsBindi
             ),
             if (vm.errorFoto != null) ...[
               const SizedBox(height: 8),
-              Text(
-                vm.errorFoto!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              _Aviso(texto: vm.errorFoto!),
               if (vm.fotoRequiereAjustes)
                 Align(
                   alignment: Alignment.centerLeft,
@@ -246,6 +294,34 @@ class _NuevoHallazgoPageState extends State<NuevoHallazgoPage> with WidgetsBindi
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _Aviso extends StatelessWidget {
+  final String texto;
+
+  const _Aviso({required this.texto});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColores.amarilloMorty.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColores.amarilloMorty.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.warning_amber_rounded, color: AppColores.amarilloMorty, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(texto, style: const TextStyle(color: AppColores.texto)),
+          ),
+        ],
       ),
     );
   }

@@ -65,3 +65,35 @@ class DatoFila extends StatelessWidget {
     );
   }
 }
+
+class TituloSeccion extends StatelessWidget {
+  final IconData icono;
+  final String texto;
+  final Color color;
+  final Widget? accion;
+
+  const TituloSeccion({
+    super.key,
+    required this.icono,
+    required this.texto,
+    this.color = AppColores.verdePortal,
+    this.accion,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icono, color: color, size: 22),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            texto,
+            style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.w800),
+          ),
+        ),
+        if (accion != null) accion!,
+      ],
+    );
+  }
+}
