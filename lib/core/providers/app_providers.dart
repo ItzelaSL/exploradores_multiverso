@@ -4,6 +4,7 @@ import 'package:exploradores_multiverso/core/services/episodio_service.dart';
 import 'package:exploradores_multiverso/core/services/personaje_service.dart';
 import 'package:exploradores_multiverso/core/services/ubicaciones_service.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/episodios_viewmodel.dart';
+import 'package:exploradores_multiverso/presentation/viewmodels/episodios_personaje_viewmodel.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/favoritos_viewmodel.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/hallazgos_viewmodel.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/nuevo_hallazgo_viewmodel.dart';
@@ -21,6 +22,7 @@ List<SingleChildWidget> appProviders(LocalDatabaseService db) {
     ChangeNotifierProvider(create: (_) => PersonajesViewModel(PersonajeService())),
     ChangeNotifierProvider(create: (_) => PersonajesRelacionadosViewModel(PersonajeService())),
     ChangeNotifierProvider(create: (_) => EpisodiosViewModel(EpisodioService())),
+    ChangeNotifierProvider(create: (_) => EpisodiosPersonajeViewModel(PersonajeService(), EpisodioService())),
     ChangeNotifierProvider(create: (_) => UbicacionesViewModel(UbicacionService())),
     ChangeNotifierProvider(create: (_) => FavoritosViewModel(db, ApiClient())),
     ChangeNotifierProvider(create: (_) => NuevoHallazgoViewModel(db, DispositivoService(), ApiClient())),

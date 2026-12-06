@@ -5,6 +5,7 @@ class DatoFila extends StatelessWidget {
   final String titulo;
   final String valor;
   final Color color;
+  final VoidCallback? alTocar;
 
   const DatoFila({
     super.key,
@@ -12,11 +13,12 @@ class DatoFila extends StatelessWidget {
     required this.titulo,
     required this.valor,
     this.color = AppColores.cianRick,
+    this.alTocar,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final fila = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
@@ -50,8 +52,16 @@ class DatoFila extends StatelessWidget {
               ],
             ),
           ),
+          if (alTocar != null)
+            const Icon(Icons.chevron_right, color: AppColores.textoSuave),
         ],
       ),
+    );
+    if (alTocar == null) return fila;
+    return InkWell(
+      onTap: alTocar,
+      borderRadius: BorderRadius.circular(12),
+      child: fila,
     );
   }
 }

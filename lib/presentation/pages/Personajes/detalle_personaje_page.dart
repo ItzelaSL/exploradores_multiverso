@@ -1,3 +1,4 @@
+import 'package:exploradores_multiverso/presentation/pages/Episodios/episodios_personaje_page.dart';
 import 'package:exploradores_multiverso/presentation/pages/Hallazgos/nuevo_hallazgo_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -134,6 +135,12 @@ class DetallePersonajePage extends StatelessWidget {
                           valor: 'Aparece en ${p.totalEpisodios} '
                               '${p.totalEpisodios == 1 ? 'episodio' : 'episodios'}',
                           color: AppColores.amarilloMorty,
+                          alTocar: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => EpisodiosPersonajePage(personaje: p),
+                            ),
+                          ),
                         ),
                       ],
                     ),

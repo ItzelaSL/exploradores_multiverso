@@ -1,3 +1,5 @@
+import 'package:exploradores_multiverso/core/models/episodio_model.dart';
+
 class Personaje {
   final int id;
   final String nombre;
@@ -10,6 +12,7 @@ class Personaje {
   final String imagenUrl;
   final String? imagenLocal;
   final int totalEpisodios;
+  final List<int> idsEpisodios;
   final String? fechaActualizado;
 
   Personaje({
@@ -24,6 +27,7 @@ class Personaje {
     required this.imagenUrl,
     this.imagenLocal,
     required this.totalEpisodios,
+    this.idsEpisodios = const [],
     this.fechaActualizado,
   });
 
@@ -39,6 +43,7 @@ class Personaje {
       ubicacion: (json['location'] as Map<String, dynamic>?)?['name'] as String? ?? '',
       imagenUrl: json['image'] as String? ?? '',
       totalEpisodios: (json['episode'] as List?)?.length ?? 0,
+      idsEpisodios: idsDesdeUrls(json['episode'] as List?),
     );
   }
 
@@ -89,6 +94,7 @@ class Personaje {
       imagenUrl: imagenUrl,
       imagenLocal: imagenLocal ?? this.imagenLocal,
       totalEpisodios: totalEpisodios,
+      idsEpisodios: idsEpisodios,
       fechaActualizado: fechaActualizado ?? this.fechaActualizado,
     );
   }

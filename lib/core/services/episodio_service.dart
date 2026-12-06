@@ -16,4 +16,10 @@ class EpisodioService {
       hayMas: _api.hayMas(data),
     );
   }
+
+  Future<List<Episodio>> obtenerPorIds(List<int> ids) async {
+    if (ids.isEmpty) return [];
+    final data = await _api.getVarios('${ApiConfig.episodios}/${ids.join(',')}');
+    return data.map(Episodio.fromJson).toList();
+  }
 }
