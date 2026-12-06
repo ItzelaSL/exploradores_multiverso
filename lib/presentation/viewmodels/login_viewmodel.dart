@@ -17,6 +17,7 @@ class LoginViewModel extends ChangeNotifier {
   String? mensajeError;
   String celular = '';
   String? codigoSimulado = '';
+  List<Usuario> usuarios = [];
 
   void enviarCodigo(String numero) async {
     final limpio = numero.trim();
@@ -66,6 +67,8 @@ class LoginViewModel extends ChangeNotifier {
       _preferenciasUsuario.idUsuario = id;
       _preferenciasUsuario.celular = celular;
 
+      await _db.actualizarSesion(id, true);
+
       return true; 
 
     }catch (e){
@@ -86,6 +89,40 @@ class LoginViewModel extends ChangeNotifier {
     codigoSimulado = '';
     mensajeError = '';
     notifyListeners();
+  }
+
+    Future<void> reiniciar() async {
+    cargando = false;
+    codigoEnviado = false;
+    celular = '';
+    codigoSimulado = '';
+    mensajeError = null;
+    try {
+      usuarios = await _db.obtenerUsuarios();
+    } catch (_) {
+      usuarios = [];
+    }
+    notifyListeners();
+  }
+
+    Future<bool> entrarConCuenta(Usuario usuario) async {
+    if (usuario.utilizado == 1 && usuario.id != null) {
+      _preferenciasUsuario.idUsuario = usuario.id!;
+      _preferenciasUsuario.celular = usuario.celular;
+      return true;
+    }
+    enviarCodigo(usuario.celular);
+    return false;
+  }
+
+  Future<void> salir({required bool mantenerSesion}) async {
+    final id = _preferenciasUsuario.idUsuario;
+    if (!mantenerSesion && id > 0) {
+      try {
+        await _db.actualizarSesion(id, false);
+      } catch (_) {}
+    }
+    await _preferenciasUsuario.cerrarSesion();
   }
 
 }

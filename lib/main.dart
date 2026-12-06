@@ -1,7 +1,7 @@
 import 'package:exploradores_multiverso/core/providers/app_providers.dart';
 import 'package:exploradores_multiverso/core/services/LocalDatabaseService/localDataBase_service.dart';
 import 'package:exploradores_multiverso/preferences/ref_usuarios.dart';
-import 'package:exploradores_multiverso/presentation/Inicio/home_page.dart';
+import 'package:exploradores_multiverso/presentation/pages/Inicio/home_page.dart';
 import 'package:exploradores_multiverso/presentation/pages/Login/login_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

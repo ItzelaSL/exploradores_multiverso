@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:exploradores_multiverso/preferences/ref_usuarios.dart';
 import 'package:exploradores_multiverso/presentation/pages/Personajes/personajes_page.dart';
 import 'package:exploradores_multiverso/presentation/pages/Episodios/episodios_page.dart';
 import 'package:exploradores_multiverso/presentation/pages/Ubicaciones/ubicaciones_page.dart';
@@ -8,6 +7,7 @@ import 'package:exploradores_multiverso/presentation/pages/Favoritos/favoritos_p
 import 'package:exploradores_multiverso/presentation/pages/Hallazgos/hallazgos_page.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/favoritos_viewmodel.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/hallazgos_viewmodel.dart';
+import 'package:exploradores_multiverso/presentation/viewmodels/login_viewmodel.dart';
 
 class InicioPage extends StatefulWidget {
   const InicioPage({super.key});
@@ -36,14 +36,31 @@ class _InicioPageState extends State<InicioPage> {
       appBar: AppBar(
         title: Text(_titulos[_indice]),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Cerrar sesión',
-            onPressed: () async {
-              await PreferenciasUsuario().cerrarSesion();
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.account_circle_outlined),
+            onSelected: (opcion) async {
+              await context.read<LoginViewModel>().salir(
+                    mantenerSesion: opcion == 'cambiar',
+                  );
               if (!context.mounted) return;
               Navigator.pushReplacementNamed(context, '/login');
             },
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: 'cambiar',
+                child: ListTile(
+                  leading: Icon(Icons.switch_account_outlined),
+                  title: Text('Cambiar de cuenta'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'cerrar',
+                child: ListTile(
+                  leading: Icon(Icons.logout),
+                  title: Text('Cerrar sesión'),
+                ),
+              ),
+            ],
           ),
         ],
       ),

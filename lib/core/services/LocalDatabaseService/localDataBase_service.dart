@@ -214,6 +214,23 @@ class LocalDatabaseService {
     }
 
 
+    Future<List<Usuario>> obtenerUsuarios() async {
+    final db = await database;
+    final resultado = await db.query('TBL_USUARIOS', orderBy: 'fechaRegistro DESC');
+    return resultado.map(Usuario.fromMap).toList();
+  }
+
+  Future<void> actualizarSesion(int idUsuario, bool abierta) async {
+    final db = await database;
+    await db.update(
+      'TBL_USUARIOS',
+      {'Utilizado': abierta ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [idUsuario],
+    );
+  }
+
+
 
 
 

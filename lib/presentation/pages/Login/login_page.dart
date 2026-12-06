@@ -15,6 +15,14 @@ class _LoginPageState extends State<LoginPage> {
   final _codigoController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<LoginViewModel>().reiniciar();
+    });
+  }
+
+  @override
   void dispose() {
     _celularController.dispose();
     _codigoController.dispose();
@@ -25,6 +33,11 @@ class _LoginPageState extends State<LoginPage> {
     final ok = await vm.verificarCodigo(_codigoController.text);
     if (!mounted || !ok) return;
     Navigator.pushReplacementNamed(context, '/inicio');
+  }
+
+  String _ocultar(String numero) {
+    if (numero.length < 10) return numero;
+    return '${numero.substring(0, 2)}••••${numero.substring(6)}';
   }
 
   @override
@@ -64,6 +77,35 @@ class _LoginPageState extends State<LoginPage> {
                     onPressed: () => vm.enviarCodigo(_celularController.text),
                     child: const Text('Enviar código'),
                   ),
+                  if (vm.usuarios.isNotEmpty) ...[
+                    const SizedBox(height: 32),
+                    Text(
+                      'Investigadores en este dispositivo',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    ...vm.usuarios.map(
+                      (u) => Card(
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            child: Icon(u.utilizado == 1 ? Icons.lock_open : Icons.lock_outline),
+                          ),
+                          title: Text(_ocultar(u.celular)),
+                          subtitle: Text(u.utilizado == 1 ? 'Sesión abierta' : 'Requiere código'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () async {
+                            final entro = await vm.entrarConCuenta(u);
+                            if (!mounted) return;
+                            if (entro) {
+                              Navigator.pushReplacementNamed(context, '/inicio');
+                            } else {
+                              _celularController.text = u.celular;
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
                 ] else ...[
                   Card(
                     child: Padding(
