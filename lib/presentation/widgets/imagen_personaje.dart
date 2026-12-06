@@ -34,3 +34,24 @@ class ImagenPersonaje extends StatelessWidget {
     );
   }
 }
+
+class AvatarPersonaje extends StatelessWidget {
+  final Personaje personaje;
+  final double tamano;
+
+  const AvatarPersonaje({super.key, required this.personaje, this.tamano = 48});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: tamano,
+      height: tamano,
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColores.verdePortal, width: 2),
+      ),
+      child: ClipOval(child: ImagenPersonaje(personaje: personaje)),
+    );
+  }
+}
