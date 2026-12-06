@@ -22,4 +22,10 @@ class PersonajeService {
       hayMas: _api.hayMas(data),
     );
   }
+
+  Future<List<Personaje>> obtenerPorIds(List<int> ids) async {
+    if (ids.isEmpty) return [];
+    final data = await _api.getVarios('${ApiConfig.personajes}/${ids.join(',')}');
+    return data.map(Personaje.fromJson).toList();
+  }
 }

@@ -1,5 +1,8 @@
 import 'package:exploradores_multiverso/presentation/widgets/estado_mensaje.dart';
 import 'package:flutter/material.dart';
+import 'package:exploradores_multiverso/presentation/widgets/tarjeta_episodio.dart';
+import 'package:exploradores_multiverso/core/config/tema.dart';
+import 'package:exploradores_multiverso/presentation/widgets/pie_lista.dart';
 import 'package:provider/provider.dart';
 import 'package:exploradores_multiverso/presentation/viewmodels/episodios_viewmodel.dart';
 
@@ -45,6 +48,7 @@ class _EpisodiosPageState extends State<EpisodiosPage> {
     if (vm.mensajeError != null) {
       return EstadoMensaje(
         icono: vm.sinConexion ? Icons.wifi_off : Icons.error_outline,
+        color: vm.sinConexion ? AppColores.amarilloMorty : AppColores.muerto,
         mensaje: vm.mensajeError!,
         accion: 'Reintentar',
         alPresionar: vm.cargarInicial,
@@ -54,6 +58,7 @@ class _EpisodiosPageState extends State<EpisodiosPage> {
     if (vm.vacio) {
       return const EstadoMensaje(
         icono: Icons.movie_outlined,
+        color: AppColores.cianRick,
         mensaje: 'No hay episodios para mostrar.',
       );
     }
@@ -63,30 +68,21 @@ class _EpisodiosPageState extends State<EpisodiosPage> {
       child: ListView.builder(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
         itemCount: vm.episodios.length + 1,
         itemBuilder: (context, index) {
           if (index == vm.episodios.length) {
-            if (vm.cargandoMas) {
-              return const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
-            if (vm.errorCargarMas != null) {
-              return TextButton(
-                onPressed: vm.cargarMas,
-                child: Text('${vm.errorCargarMas!} Reintentar'),
-              );
-            }
-            return const SizedBox(height: 16);
+            return PieLista(
+              cargandoMas: vm.cargandoMas,
+              error: vm.errorCargarMas,
+              alReintentar: vm.cargarMas,
+            );
           }
 
           final e = vm.episodios[index];
-          return ListTile(
-            leading: CircleAvatar(child: Text('${e.id}')),
-            title: Text(e.nombre),
-            subtitle: Text('${e.codigo} · ${e.fechaEmision}'),
-            trailing: Text('${e.totalPersonajes} pers.'),
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: TarjetaEpisodio(episodio: e),
           );
         },
       ),

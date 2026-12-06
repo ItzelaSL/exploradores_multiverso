@@ -37,6 +37,19 @@ class ApiClient {
     }
   }
 
+  Future<List<Map<String, dynamic>>> getVarios(String ruta) async {
+    try {
+      final respuesta = await _dio.get(ruta);
+      final data = respuesta.data;
+      if (data is List) return data.cast<Map<String, dynamic>>();
+      if (data is Map<String, dynamic>) return [data];
+      return [];
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return [];
+      throw _convertirError(e);
+    }
+  }
+
   List<T> lista<T>(
     Map<String, dynamic> data,
     T Function(Map<String, dynamic>) convertir,
