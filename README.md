@@ -120,7 +120,7 @@ Favoritos y hallazgos se filtran siempre por `idUsuario`, así cada investigador
 
 ## Consideraciones de iOS
 
-El proyecto está preparado para iOS. Para correrlo en macOS:
+El proyecto se compiló y probó en el simulador de iOS desde macOS. Para correrlo:
 
 1. **Descripciones de permisos.** Ya están en `ios/Runner/Info.plist`:
    - `NSCameraUsageDescription`

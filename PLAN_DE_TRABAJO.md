@@ -41,7 +41,7 @@
 |---|---|
 | 04/12 | Proyecto base, estructura MVVM y dependencias. Base de datos con las 4 tablas. Modelos y servicios de la API. Preferencias de sesión. |
 | 05/12 | Consulta de usuario en base local y login con verificación simulada. Personajes con paginación y búsqueda. Episodios, ubicaciones y navegación inferior. Detalle de personaje. Favoritos sin conexión. Declaración de permisos y servicio de dispositivo. ViewModel de nuevo hallazgo con contingencias. |
-| 06/12 | Pantalla de nuevo hallazgo. Lista y detalle de hallazgos. Cambio de cuenta. Diseño con colores de Rick and Morty, pantalla por pantalla. Personajes de cada episodio y ubicación, y episodios de cada personaje. Corrección de errores encontrados en pruebas. Personajes consultados disponibles sin conexión. |
+| 06/12 | Pantalla de nuevo hallazgo. Lista y detalle de hallazgos. Cambio de cuenta. Diseño con colores de Rick and Morty, pantalla por pantalla. Personajes de cada episodio y ubicación, y episodios de cada personaje. Corrección de errores encontrados en pruebas. Personajes consultados disponibles sin conexión. Configuración del `Podfile` y compilación en iOS desde macOS. |
 
 ### Decisiones
 
@@ -69,7 +69,7 @@
 
 ## 3. Pruebas de funcionamiento
 
-Pruebas manuales en emulador Android y en un dispositivo Android físico.
+Pruebas manuales en emulador Android, en un dispositivo Android físico y en el simulador de iOS.
 
 ### Sin internet
 
