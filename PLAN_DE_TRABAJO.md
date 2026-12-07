@@ -75,38 +75,38 @@ Pruebas manuales en emulador Android, en un dispositivo Android físico y en el 
 
 | # | Prueba | Resultado esperado | Resultado |
 |---|---|---|---|
-| I1 | Abrir Personajes con modo avión sin haber consultado nada antes | Aviso "Sin conexión a internet" con botón Reintentar | |
-| I2 | Consultar personajes con internet, cerrar la app y abrirla con modo avión | Se muestran los personajes consultados con el aviso "Sin conexión: se muestran los personajes guardados" | |
-| I3 | Buscar por nombre con modo avión | Filtra entre los personajes guardados | |
-| I4 | Quitar el modo avión y tocar Reintentar | Se carga la lista | |
-| I5 | Buscar un nombre que no existe (ej. "zzzz") | Mensaje de búsqueda sin resultados | |
-| I6 | Abrir Favoritos con modo avión | Se ven los favoritos con sus imágenes | |
-| I7 | Abrir Hallazgos y un detalle con modo avión | Se ven la lista, la foto y los datos | |
-| I8 | Registrar un hallazgo con modo avión | Se guarda: ubicación y foto no dependen de internet | |
+| I1 | Abrir Personajes con modo avión sin haber consultado nada antes | Aviso "Sin conexión a internet" con botón Reintentar | ✅ |
+| I2 | Consultar personajes con internet, cerrar la app y abrirla con modo avión | Se muestran los personajes consultados con el aviso "Sin conexión: se muestran los personajes guardados" | ✅ |
+| I3 | Buscar por nombre con modo avión | Filtra entre los personajes guardados | ✅ |
+| I4 | Quitar el modo avión y tocar Reintentar | Se carga la lista | ✅ |
+| I5 | Buscar un nombre que no existe (ej. "zzzz") | Mensaje de búsqueda sin resultados | ✅ |
+| I6 | Abrir Favoritos con modo avión | Se ven los favoritos con sus imágenes | ✅ |
+| I7 | Abrir Hallazgos y un detalle con modo avión | Se ven la lista, la foto y los datos | ✅ |
+| I8 | Registrar un hallazgo con modo avión | Se guarda: ubicación y foto no dependen de internet | ✅ |
 
 ### Persistencia
 
 | # | Prueba | Resultado esperado | Resultado |
 |---|---|---|---|
-| D1 | Marcar favoritos, cerrar la app por completo y abrirla sin internet | Siguen los favoritos con su imagen | |
-| D2 | Cerrar y abrir la app con la sesión iniciada | Entra directo a Inicio sin pedir código | |
-| D3 | Usuario A marca favoritos y registra un hallazgo; luego entra el usuario B | B no ve la información de A | |
-| D4 | "Cambiar de cuenta" y volver a la cuenta anterior | Entra sin código ("Sesión abierta") | |
-| D5 | "Cerrar sesión" y volver a esa cuenta | Pide el código de verificación | |
-| D6 | Registrar un hallazgo | Aparece al inicio de la lista sin recargar | |
+| D1 | Marcar favoritos, cerrar la app por completo y abrirla sin internet | Siguen los favoritos con su imagen | ✅ |
+| D2 | Cerrar y abrir la app con la sesión iniciada | Entra directo a Inicio sin pedir código | ✅ |
+| D3 | Usuario A marca favoritos y registra un hallazgo; luego entra el usuario B | B no ve la información de A | ✅ |
+| D4 | "Cambiar de cuenta" y volver a la cuenta anterior | Entra sin código ("Sesión abierta") | ✅ |
+| D5 | "Cerrar sesión" y volver a esa cuenta | Pide el código de verificación | ✅ |
+| D6 | Registrar un hallazgo | Aparece al inicio de la lista sin recargar | ✅ |
 
 ### Permisos y contingencias
 
 | # | Prueba | Resultado esperado | Resultado |
 |---|---|---|---|
-| P1 | Conceder cámara y ubicación | Se toma la foto y se obtienen coordenadas con precisión | |
-| P2 | Denegar ubicación | Mensaje explicando por qué se necesita y botón para reintentar | |
-| P3 | Denegar ubicación permanentemente | Botón que abre los ajustes de la app | |
-| P4 | Conceder el permiso desde Ajustes y volver | Se obtiene la ubicación al regresar | |
-| P5 | GPS apagado | Mensaje y botón que abre los ajustes de ubicación | |
-| P6 | Encender el GPS desde Ajustes y volver | Se obtiene la ubicación al regresar | |
-| P7 | Denegar cámara | Mensaje; se puede elegir de la galería | |
-| P8 | Denegar cámara permanentemente | Botón que abre los ajustes de la app | |
-| P9 | Cancelar la cámara o la galería | La app sigue igual, sin cierre | |
-| P10 | Quitar un permiso desde Ajustes con la app abierta | La app se reinicia o vuelve a pedirlo, sin cierre inesperado | |
-| P11 | Activar "No mantener actividades" en opciones de desarrollador, tomar una foto y volver a *Nuevo hallazgo* | La foto se recupera | |
+| P1 | Conceder cámara y ubicación | Se toma la foto y se obtienen coordenadas con precisión | ✅ |
+| P2 | Denegar ubicación | Mensaje explicando por qué se necesita y botón para reintentar | ✅ |
+| P3 | Denegar ubicación permanentemente | Botón que abre los ajustes de la app | ✅ |
+| P4 | Conceder el permiso desde Ajustes y volver | Se obtiene la ubicación al regresar | ✅ |
+| P5 | GPS apagado | Mensaje y botón que abre los ajustes de ubicación | ✅ |
+| P6 | Encender el GPS desde Ajustes y volver | Se obtiene la ubicación al regresar | ✅ |
+| P7 | Denegar cámara | Mensaje; se puede elegir de la galería | ✅ |
+| P8 | Denegar cámara permanentemente | Botón que abre los ajustes de la app | ✅ |
+| P9 | Cancelar la cámara o la galería | La app sigue igual, sin cierre | ✅ |
+| P10 | Quitar un permiso desde Ajustes con la app abierta | La app se reinicia o vuelve a pedirlo, sin cierre inesperado | ✅ |
+| P11 | Activar "No mantener actividades" en opciones de desarrollador, tomar una foto y volver a *Nuevo hallazgo* | La foto se recupera | ✅ |
