@@ -67,6 +67,22 @@ class _PersonajesPageState extends State<PersonajesPage> {
             ),
           ),
         ),
+        if (vm.sinConexion && !vm.cargando && vm.mensajeError == null)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Row(
+              children: [
+                Icon(Icons.wifi_off, size: 16, color: AppColores.amarilloMorty),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Sin conexión: se muestran los personajes guardados',
+                    style: TextStyle(color: AppColores.amarilloMorty, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
         Expanded(child: _contenido(vm)),
       ],
     );

@@ -19,7 +19,7 @@ import 'package:exploradores_multiverso/presentation/viewmodels/login_viewmodel.
 List<SingleChildWidget> appProviders(LocalDatabaseService db) {
   return [
     ChangeNotifierProvider(create: (_) => LoginViewModel(db)),
-    ChangeNotifierProvider(create: (_) => PersonajesViewModel(PersonajeService())),
+    ChangeNotifierProvider(create: (_) => PersonajesViewModel(PersonajeService(), db)),
     ChangeNotifierProvider(create: (_) => PersonajesRelacionadosViewModel(PersonajeService())),
     ChangeNotifierProvider(create: (_) => EpisodiosViewModel(EpisodioService())),
     ChangeNotifierProvider(create: (_) => EpisodiosPersonajeViewModel(PersonajeService(), EpisodioService())),

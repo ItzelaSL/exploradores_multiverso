@@ -134,6 +134,35 @@ class LocalDatabaseService {
     }
   }
 
+  Future<void> guardarPersonajes(List<Personaje> personajes) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      for (final personaje in personajes) {
+        final datos = personaje.toMap()..remove('imagenLocal');
+        final actualizados = await txn.update(
+          'TBL_PERSONAJES',
+          datos,
+          where: 'id = ?',
+          whereArgs: [personaje.id],
+        );
+        if (actualizados == 0) {
+          await txn.insert('TBL_PERSONAJES', datos);
+        }
+      }
+    });
+  }
+
+  Future<List<Personaje>> obtenerPersonajesGuardados(String nombre) async {
+    final db = await database;
+    final resultado = await db.query(
+      'TBL_PERSONAJES',
+      where: 'nombre LIKE ?',
+      whereArgs: ['%$nombre%'],
+      orderBy: 'id',
+    );
+    return resultado.map(Personaje.fromMap).toList();
+  }
+
   Future<void> agregarFavorito(int idUsuario, Personaje personaje) async {
     final db = await database;
     await guardarPersonaje(personaje);
